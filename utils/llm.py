@@ -14,6 +14,8 @@ def get_LLM(level:str):
         llm=ChatOllama(model="qwen3:1.7b",temperature=0)
     elif level=="hard":
         llm=ChatOllama(model="qwen3:1.7b",temperature=0)
+    elif level=="coding":
+        llm=ChatOllama(model="qwen2.5-coder:3b",temperature=0)
     else:
         raise ValueError(f"Unsupported Level : {level}")
 

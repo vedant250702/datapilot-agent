@@ -4,11 +4,12 @@ import sys
 from langchain.messages import HumanMessage,AIMessage
 
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),"..")))
+# sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),"..")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..")))
 
 from utils.llm import get_LLM
 from utils.database import DatabaseUtils
-from agents.sql_analyst_Agent.models.Schema import AgentSchema,JudgeLLMSchema
+from agents.sql_analyst_Agent.schema import AgentSchema,JudgeLLMSchema
 
 
 # Database config
@@ -28,7 +29,7 @@ config={
 def curate_question(state:AgentSchema):
     user_question=state.user_question
 
-    llm=get_LLM("low")
+    llm=get_LLM("easy")
     response=llm.invoke(f"Curate the following question {user_question}").content
 
     state.curated_question=response
@@ -70,7 +71,7 @@ def prompt_query_context(state:AgentSchema)->AgentSchema:
 def generate_sql_query(state:AgentSchema)-> AgentSchema:
 
     prompt=state.prompt_query_context
-    llm=get_LLM("medium")
+    llm=get_LLM("coding")
     sql_query=llm.invoke(prompt).content
 
     state.generated_sql_query=sql_query
@@ -125,7 +126,7 @@ def represent_final_answer(state: AgentSchema) -> AgentSchema:
     execution_result = state.sql_query_execution_result
     curated_question = state.curated_question
 
-    llm = get_LLM("low")
+    llm = get_LLM("easy")
 
     prompt = f"""
     You are an SQL analyst agent. Your task is to provide a final answer to the user based on the

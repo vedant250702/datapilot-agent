@@ -11,7 +11,7 @@ from agents.sql_analyst_Agent.nodes import (
     curate_question, prompt_query_context, generate_sql_query,
     is_safe_sql, cancelled_sql, executing_sql_query, represent_final_answer,
 )
-from agents.sql_analyst_Agent.models.Schema import AgentSchema,JudgeLLMSchema
+from agents.sql_analyst_Agent.schema import AgentSchema,JudgeLLMSchema
 
 
 #-------------- Graph Building -------------#
@@ -55,3 +55,20 @@ if __name__ == "__main__":
     img = Image(sql_analyst_agent.get_graph().draw_mermaid_png())
     with open("sql_analyst_graph.png", "wb") as f:
         f.write(img.data)
+    input_schema = {
+        "messages": [],
+        "user_question": "Can you find the details of the unique vehicle names?",
+        "curated_question": "",
+        "prompt_query_context": "",
+        "is_safe": "No",
+        "justification": "",
+        "generated_sql_query": "",
+        "sql_query_execution_result": "",
+        "final_answer": ""
+    }
+    response=sql_analyst_agent.invoke(input_schema)
+    import json
+    with open("./test.json","w",encoding="utf-8") as file:
+        json.dump(dict(response),file,indent=2,ensure_ascii=False, default=str)
+    # print(response)
+    
