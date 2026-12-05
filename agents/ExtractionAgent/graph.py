@@ -2,10 +2,10 @@ import sys,os
 from langgraph.graph import StateGraph, START, END
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from agents.Extracting_Agent.schema import ExtractAgentState
-from agents.Extracting_Agent.nodes import (extract_links, select_url, check_secure, fetch_to_dataframe,
+from agents.ExtractionAgent.schema import ExtractAgentState
+from agents.ExtractionAgent.nodes import (extract_links, select_url, check_secure, fetch_to_dataframe,
                                             save_csv, build_report)
-from agents.Extracting_Agent.config import MAX_ATTEMPTS
+from agents.ExtractionAgent.config import MAX_ATTEMPTS
 
 
 #---------------- ROUTINGS -----------------#
@@ -53,20 +53,20 @@ g.add_edge("build_report", END)
  
 
 
-Extract_Agent = g.compile()
+ExtractAgent = g.compile()
 
 
 if __name__ == "__main__":
     
     from IPython.display import display, Image
-    img = Image(Extract_Agent.get_graph().draw_mermaid_png())
+    img = Image(ExtractAgent.get_graph().draw_mermaid_png())
     with open("Extract_Agent_Graph.png", "wb") as f:
         f.write(img.data)
-    # state = ExtractAgentState()
-    # state.user_query = "Paste the API link(s): "
-    # state_dict = state.model_dump()
+    state = ExtractAgentState()
+    state.user_query = "I want to extract the data from the API endpoint 'https://pokeapi.co/api/v2/pokemon' and save it to data/extract folder in the csv folder"
+    state_dict = state.model_dump()
 
-    # result = Extract_Agent.invoke(state_dict, config={"recursion_limit": 100})
+    result = ExtractAgent.invoke(state_dict, config={"recursion_limit": 100})
 
-    # print("\n================ REPORT ================")
-    # print(result["report"])
+    print("\n================ REPORT ================")
+    print(result["report"])

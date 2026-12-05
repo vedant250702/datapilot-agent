@@ -6,8 +6,8 @@ import requests
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from utils.llm import get_LLM
-from agents.Extracting_Agent.config import EXTRACTED_DIR, REQUEST_TIMEOUT, MAX_ATTEMPTS
-from agents.Extracting_Agent.schema import ExtractAgentState, UrlSchema, ExtractedUrlsSchema
+from agents.ExtractionAgent.config import EXTRACTED_DIR, REQUEST_TIMEOUT, MAX_ATTEMPTS
+from agents.ExtractionAgent.schema import ExtractAgentState, UrlSchema, ExtractedUrlsSchema
 
 # DataFrames live here, NOT in the state
 DFS = {}

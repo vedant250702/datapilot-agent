@@ -4,8 +4,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".
 
 from langgraph.graph import StateGraph, START, END
 
-from agents.Transforming_Agent.schema import TransformingAgentState
-from agents.Transforming_Agent.nodes import (
+from agents.TransformationAgent.schema import TransformingAgentState
+from agents.TransformationAgent.nodes import (
     curate_query, scan_directory, store_file_names, select_file, schema_details,
     clean_text, fix_dtypes, normalize_categories, fix_invalid_values, remove_duplicates,
     handle_missing, drop_constant_columns, save_file, build_report
@@ -69,7 +69,7 @@ g.add_edge("build_report", END)
 
 
 
-Transforming_Agent = g.compile()
+TransformationAgent = g.compile()
 
 
 # ------------------------------------------------------------------
@@ -78,7 +78,7 @@ Transforming_Agent = g.compile()
 if __name__ == "__main__":
 
     from IPython.display import display, Image
-    img = Image(Transforming_Agent.get_graph().draw_mermaid_png())
+    img = Image(TransformationAgent.get_graph().draw_mermaid_png())
     with open("Transforming_Agent_Graph.png", "wb") as f:
         f.write(img.data)
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
     state_dict = state.model_dump()
 
     # 4. invoke the agent
-    result = Transforming_Agent.invoke(state_dict, config={"recursion_limit": 100})
+    result = TransformationAgent.invoke(state_dict, config={"recursion_limit": 100})
 
     print("\n================ REPORT ================")
     print(result["report"])
