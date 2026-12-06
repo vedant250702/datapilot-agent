@@ -40,5 +40,13 @@ if __name__ == "__main__":
     
     from IPython.display import display, Image
     img = Image(orchestrator_agent.get_graph().draw_mermaid_png())
-    with open("Extract_Agent_Graph.png", "wb") as f:
+    with open("Images/Orchestrator_Agent_Graph.png", "wb") as f:
         f.write(img.data)
+
+    state=OrchestratorState()
+    state.user_query="Which are the tables currently present in the database can you tell me "
+    response=orchestrator_agent.invoke(state)
+
+    import json
+    with open("./test.json","w",encoding="utf-8") as file:
+        json.dump(dict(response),file,indent=2,ensure_ascii=False, default=str)

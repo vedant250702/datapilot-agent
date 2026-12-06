@@ -79,7 +79,7 @@ if __name__ == "__main__":
 
     from IPython.display import display, Image
     img = Image(TransformationAgent.get_graph().draw_mermaid_png())
-    with open("Transforming_Agent_Graph.png", "wb") as f:
+    with open("Images/Transforming_Agent_Graph.png", "wb") as f:
         f.write(img.data)
 
 

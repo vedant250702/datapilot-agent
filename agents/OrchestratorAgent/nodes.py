@@ -20,7 +20,7 @@ MAX_STEPS = 8
 AGENT_INFO = {
     "extractor":   "Reads links from the note or a links file in the sandbox, calls the APIs, saves CSV files.",
     "transformer": "Finds CSV files in a sandbox folder, cleans them, saves cleaned CSV files.",
-    "loader":      "Finds cleaned CSV files in a folder, creates PostgreSQL tables, inserts rows.",
+    # "loader":      "Finds cleaned CSV files in a folder, creates PostgreSQL tables, inserts rows.",
     "sql_analyst": "Answers questions and gives insights using read-only SQL on the loaded tables.",
 }
 
@@ -34,9 +34,29 @@ def safe_invoke(chain, prompt):
 
 
 # ------------------------------------------------------------------
-# Helper: write an agent's result into the orchestrator state
+# Helper: summarise an agent's report (LLM) and write it into the orchestrator state
 # ------------------------------------------------------------------
-def record(state: OrchestratorState, agent, summary, ok):
+def record(state: OrchestratorState, agent, report, ok):
+    summary = report
+    if ok:                                                    # a failure message is already short, keep it as is
+        prompt = f"""Summarise in 2 to 4 sentences what the "{agent}" agent just did.
+
+                Task it was given:
+                {state.guidance}
+
+                Its report:
+                {report[:10000]}
+
+                Rules:
+                - Say which files, folders or tables it created and give their FULL paths or names.
+                - Say clearly if anything failed or was skipped.
+                - Use ONLY the report above. Never invent files, folders or numbers.
+                - Return ONLY the summary text."""
+
+        result = safe_invoke(get_LLM("medium"), prompt)       # None if the LLM call failed
+        summary = result.content.strip() if result else ""
+        summary = summary or report                           # fallback: the plain report
+
     state.completed = [CompletedTaskSchema(agent=agent, summary=summary, success=ok)]
     state.step_cnt += 1
     state.messages = [f"{agent} {'finished' if ok else 'FAILED'} (step {state.step_cnt})"]
@@ -44,8 +64,11 @@ def record(state: OrchestratorState, agent, summary, ok):
     return state
 
 
+
+
+
 # ------------------------------------------------------------------
-# 1. Decide next (LLM): structured output -> update orchestrator state
+# 2. Decide next (LLM): structured output -> update orchestrator state
 # ------------------------------------------------------------------
 def decide_next(state: OrchestratorState):
     if state.step_cnt >= MAX_STEPS:
@@ -57,33 +80,41 @@ def decide_next(state: OrchestratorState):
     menu = "\n".join(f"- {name}: {desc}" for name, desc in AGENT_INFO.items())
     done = "\n".join(f"{i}. [{'ok' if t.success else 'FAILED'}] {t.agent}: {t.summary}"
                      for i, t in enumerate(state.completed, start=1)) or "nothing yet"
-    still = "\n".join(f"- {r}" for r in state.remaining) or "not analysed yet"
+
+    latest = state.completed[-1] if state.completed else None
+    latest_text = (f"[{'ok' if latest.success else 'FAILED'}] {latest.agent}: {latest.summary}"
+                   if latest else "none")
 
     prompt = f"""You are the orchestrator of a data pipeline. Decide the single NEXT step.
 
-User request:
-{state.user_query}
+                User request:
+                {state.user_query}
 
-Available agents:
-{menu}
+                Available agents:
+                {menu}
 
-Completed so far (oldest first):
-{done}
+                Completed so far (oldest first):
+                {done}
 
-Previously estimated remaining work:
-{still}
+                LATEST RESULT (read this carefully):
+                {latest_text}
 
-Rules:
-- Follow the user's request. Run only the stages they asked for.
-- Never repeat a step that already succeeded.
-- If a step FAILED, retry once with clearer guidance, or choose 'finish'.
-- Choose 'finish' when everything the user asked for is done or nothing more can help.
-- "guidance" is the ONLY thing the chosen agent sees. In 1 to 3 short sentences write:
-  what is already done, the folders or files created (copy them from the completed list),
-  and what it must do now. Never invent folder or file names.
-- "remaining" lists the tasks still needed AFTER this step. Use [] if none.
+                Think in this order:
+                1. What exactly did the user ask for?
+                2. Does the LATEST RESULT already contain that? A question about the data is answered
+                once the sql_analyst has given an answer. Cleaning is finished once the transformer
+                reports cleaned files. Loading is finished once the loader reports tables.
+                3. If yes: write that in "assessment", set done = true and agent = "finish".
+                4. If no: choose the one agent whose job is the missing piece. Never choose an agent
+                whose work is already in the Completed list unless it FAILED and a clearer
+                instruction could fix it.
 
-Output: a JSON object with keys "agent", "guidance", "remaining", "reason". Never return an empty reply."""
+                "guidance": 1 to 3 short sentences with what is done, the folders, files or tables
+                created (copy them from the Completed list), and what the agent must do now.
+                Never invent names.
+
+                Output: a JSON object with keys "assessment", "done", "agent", "guidance", "reason".
+                Never return an empty reply."""
 
     step:NextStepSchema = safe_invoke(llm.with_structured_output(NextStepSchema), prompt)
 
@@ -91,12 +122,11 @@ Output: a JSON object with keys "agent", "guidance", "remaining", "reason". Neve
         state.next_agent, state.remaining = "finish", []
         state.messages = ["[!] could not decide the next step, finishing"]
         return state
-
     state.next_agent = step.agent
     state.guidance = step.guidance
-    state.remaining = step.remaining
     state.messages = [f"Next: {step.agent} | {step.reason}"]
     print(state.messages[-1])
+
     return state
 
 
@@ -140,9 +170,9 @@ def sql_analyst(state: OrchestratorState):
     print("Running SQL analyst . . .")
     try:
         s = AgentSchema()
-        s.user_query = state.guidance
+        s.user_question = state.guidance
         out = sql_analyst_agent.invoke(s.model_dump(), config={"recursion_limit": 100})
-        return record(state, "sql_analyst", out["report"], True)
+        return record(state, "sql_analyst", out["final_answer"], True)
     except Exception as e:
         return record(state, "sql_analyst", f"{type(e).__name__}: {str(e)[:150]}", False)
 
@@ -159,4 +189,5 @@ def build_final_report(state: OrchestratorState):
              for i, t in enumerate(state.completed, start=1)]
     state.final_report = "\n\n".join(lines) or "Nothing was run."
     state.messages = ["Final report built"]
+    
     return state

@@ -60,7 +60,7 @@ if __name__ == "__main__":
     
     from IPython.display import display, Image
     img = Image(ExtractAgent.get_graph().draw_mermaid_png())
-    with open("Extract_Agent_Graph.png", "wb") as f:
+    with open("Images/Extract_Agent_Graph.png", "wb") as f:
         f.write(img.data)
     state = ExtractAgentState()
     state.user_query = "I want to extract the data from the API endpoint 'https://pokeapi.co/api/v2/pokemon' and save it to data/extract folder in the csv folder"

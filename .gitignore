@@ -8,3 +8,5 @@ wheels/
 
 # Virtual environments
 .venv
+problems_faced.txt
+test.json

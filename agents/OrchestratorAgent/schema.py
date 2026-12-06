@@ -12,10 +12,10 @@ class CompletedTaskSchema(BaseModel):
 
 class NextStepSchema(BaseModel):
     """Structured LLM output of the decider."""
+    assessment: str = Field(description="Compare the user's request with the latest result. Does the latest result already contain what the user asked for? One or two sentences.")
     agent: Literal["extractor", "transformer", "loader", "sql_analyst", "finish"] = Field(
         description="The agent to run next, or 'finish' when nothing more is needed")
     guidance: str = Field(default="", description="Short note for that agent: what is already done, which folders or files were created, and what it must do now")
-    remaining: list[str] = Field(default_factory=list, description="Tasks still needed after this step")
     reason: str = Field(default="", description="One sentence on why this agent is next")
 
 
@@ -28,7 +28,6 @@ class OrchestratorState(BaseModel):
 
     # progress picture, read by the decider
     completed: Annotated[List[CompletedTaskSchema], add] = Field(default=[], description="Tasks finished so far, oldest first")
-    remaining: list[str] = Field(default_factory=list, description="What is still needed; overwritten by the decider")
     guidance: str = Field(default="", description="Latest short note for the next agent; overwritten by the decider")
     next_agent: str = Field(default="", description="Agent chosen by the decider, or 'finish'")
 

@@ -53,20 +53,11 @@ if __name__ == "__main__":
     # Optional
     from IPython.display import display, Image
     img = Image(sql_analyst_agent.get_graph().draw_mermaid_png())
-    with open("sql_analyst_graph.png", "wb") as f:
+    with open("Images/sql_analyst_graph.png", "wb") as f:
         f.write(img.data)
-    input_schema = {
-        "messages": [],
-        "user_question": "Can you find the details of the unique vehicle names?",
-        "curated_question": "",
-        "prompt_query_context": "",
-        "is_safe": "No",
-        "justification": "",
-        "generated_sql_query": "",
-        "sql_query_execution_result": "",
-        "final_answer": ""
-    }
-    response=sql_analyst_agent.invoke(input_schema)
+    state=AgentSchema()
+    state.user_question="Tell me what tables are actually present in the database and list it here"
+    response=sql_analyst_agent.invoke(state)
     import json
     with open("./test.json","w",encoding="utf-8") as file:
         json.dump(dict(response),file,indent=2,ensure_ascii=False, default=str)
