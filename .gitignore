@@ -10,3 +10,4 @@ wheels/
 .venv
 problems_faced.txt
 test.json
+scripts
