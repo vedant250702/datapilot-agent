@@ -1,4 +1,4 @@
-# Data Agent: Local Multi-Agent ETL and Analytics Pipeline
+# DataPilot: Local Multi-Agent ETL and Analytics Pipeline
 
 A multi-agent system built with **LangGraph** that extracts data from APIs, cleans it, loads it into **PostgreSQL**, and answers questions about it in plain English. An LLM orchestrator decides which agent runs next. Everything runs locally with **Ollama**, so your data never leaves your machine.
 
