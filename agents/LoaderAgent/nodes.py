@@ -186,6 +186,7 @@ def create_table(state: LoaderAgentState):
 def insert_rows(state: LoaderAgentState):
     f = state.files_list[state.files_cnt]
     df = DFS[f.name]
+    database_tools=DatabaseUtils(db_config=config)
     try:
         names = ", ".join(f'"{n}"' for n in clean_columns(df))
         one_row = "(" + ", ".join(["%s"] * df.shape[1]) + ")"
@@ -195,7 +196,7 @@ def insert_rows(state: LoaderAgentState):
         for start in range(0, len(data), batch):
             chunk = data.iloc[start:start + batch]
             params = [v for row in chunk.itertuples(index=False, name=None) for v in row]
-            execute_sql(f'INSERT INTO "{f.table}" ({names}) VALUES ' + ", ".join([one_row] * len(chunk)), params)
+            database_tools.execute_sql(f'INSERT INTO "{f.table}" ({names}) VALUES ' + ", ".join([one_row] * len(chunk)), params)
     except Exception as e:
         f.error = f"insert failed: {type(e).__name__}: {str(e)[:100]}"
         state.messages = state.messages + [f"[!] attempt {f.attempts}/{MAX_ATTEMPTS}: {f.error}"]
