@@ -9,8 +9,8 @@ from agents.ExtractionAgent.graph import ExtractAgent
 from agents.ExtractionAgent.schema import ExtractAgentState
 from agents.TransformationAgent.graph import TransformationAgent
 from agents.TransformationAgent.schema import TransformingAgentState
-# from agents.LoaderAgent.graph import load_app
-# from agents.LoaderAgent.schema import LoaderAgentState
+from agents.LoaderAgent.graph import LoaderAgent
+from agents.LoaderAgent.schema import LoaderAgentState
 from agents.sql_analyst_Agent.graph import sql_analyst_agent
 from agents.sql_analyst_Agent.schema import AgentSchema          # use your real class name
 
@@ -155,15 +155,15 @@ def transformer(state: OrchestratorState):
         return record(state, "transformer", f"{type(e).__name__}: {str(e)[:150]}", False)
 
 
-# def loader(state: OrchestratorState):
-#     print("Running loader . . .")
-#     try:
-#         s = LoaderAgentState()
-#         s.user_query = state.guidance
-#         out = load_app.invoke(s.model_dump(), config={"recursion_limit": 100})
-#         return record(state, "loader", out["report"], True)
-#     except Exception as e:
-#         return record(state, "loader", f"{type(e).__name__}: {str(e)[:150]}", False)
+def loader(state: OrchestratorState):
+    print("Running loader . . .")
+    try:
+        s = LoaderAgentState()
+        s.user_query = state.guidance
+        out = LoaderAgent.invoke(s.model_dump(), config={"recursion_limit": 100})
+        return record(state, "loader", out["report"], True)
+    except Exception as e:
+        return record(state, "loader", f"{type(e).__name__}: {str(e)[:150]}", False)
 
 
 def sql_analyst(state: OrchestratorState):

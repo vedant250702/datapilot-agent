@@ -32,12 +32,12 @@ g.add_conditional_edges("release_file", has_next_file,
                         {"select_file": "select_file", "build_report": "build_report"})
 g.add_edge("build_report", END)
 
-loader_agent = g.compile()
+LoaderAgent = g.compile()
 
 
 if __name__ == "__main__":
     from IPython.display import display, Image
-    img = Image(loader_agent.get_graph().draw_mermaid_png())
+    img = Image(LoaderAgent.get_graph().draw_mermaid_png())
     with open("Images/Loader_Agent_Graph.png", "wb") as f:
         f.write(img.data)
 
